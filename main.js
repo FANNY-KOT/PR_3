@@ -6,7 +6,41 @@ const character = {
   defaultHP: 100,
   damageHP: 100,
   elHP: document.getElementById('health-character'),
-  elProgressbar: document.getElementById('progressbar-character')
+  elProgressbar: document.getElementById('progressbar-character'),
+
+  renderHPLife () {
+    this.elHP.innerText = this.damageHP + ' / ' + this.defaultHP
+  },
+
+  renderProgressbarHP () {
+    this.elProgressbar.style.width = this.damageHP + '%'
+
+    const percent = this.damageHP / 100
+    const r = Math.floor(255 * (1 - percent))
+    const g = Math.floor(255 * percent)
+    const b = 0
+
+    this.elProgressbar.style.background = `rgb(${r},${g},${b})`
+  },
+
+  renderHP () {
+    this.renderHPLife()
+    this.renderProgressbarHP()
+  },
+
+  changeHP (count) {
+    if (this.damageHP <= count) {
+      this.damageHP = 0
+      this.renderHP()
+      if (!this.lost) {
+        alert(`О ні! ${this.name} вибув з бою!`)
+        this.lost = true
+      }
+    } else {
+      this.damageHP -= count
+      this.renderHP()
+    }
+  }
 }
 
 const enemy1 = {
@@ -14,7 +48,12 @@ const enemy1 = {
   defaultHP: 100,
   damageHP: 100,
   elHP: document.getElementById('health-enemy1'),
-  elProgressbar: document.getElementById('progressbar-enemy1')
+  elProgressbar: document.getElementById('progressbar-enemy1'),
+
+  renderHPLife: character.renderHPLife,
+  renderProgressbarHP: character.renderProgressbarHP,
+  renderHP: character.renderHP,
+  changeHP: character.changeHP
 }
 
 const enemy2 = {
@@ -22,41 +61,12 @@ const enemy2 = {
   defaultHP: 100,
   damageHP: 100,
   elHP: document.getElementById('health-enemy2'),
-  elProgressbar: document.getElementById('progressbar-enemy2')
-}
+  elProgressbar: document.getElementById('progressbar-enemy2'),
 
-function renderHPLife (person) {
-  person.elHP.innerText = person.damageHP + ' / ' + person.defaultHP
-}
-
-function renderProgressbarHP (person) {
-  person.elProgressbar.style.width = person.damageHP + '%'
-
-  const percent = person.damageHP / 100
-  const r = Math.floor(255 * (1 - percent)) // зростає від 0 до 255
-  const g = Math.floor(255 * percent) // спадає від 255 до 0
-  const b = 0
-
-  person.elProgressbar.style.background = `rgb(${r},${g},${b})`
-}
-
-function renderHP (person) {
-  renderHPLife(person)
-  renderProgressbarHP(person)
-}
-
-function changeHP (count, person) {
-  if (person.damageHP <= count) {
-    person.damageHP = 0
-    renderHP(person)
-    if (!person.lost) {
-      alert(`О ні! ${target.title} вибув з бою!`)
-      person.lost = true
-    }
-  } else {
-    person.damageHP -= count
-    renderHP(person)
-  }
+  renderHPLife: character.renderHPLife,
+  renderProgressbarHP: character.renderProgressbarHP,
+  renderHP: character.renderHP,
+  changeHP: character.changeHP
 }
 
 function random (num) {
@@ -64,7 +74,7 @@ function random (num) {
 }
 
 function attack (person, maxDamage) {
-  changeHP(random(maxDamage), person)
+  person.changeHP(random(maxDamage))
 }
 
 $btnKick.addEventListener('click', function () {
@@ -80,9 +90,9 @@ $btnQuick.addEventListener('click', function () {
 })
 
 function init () {
-  renderHP(character)
-  renderHP(enemy1)
-  renderHP(enemy2)
+  character.renderHP()
+  enemy1.renderHP()
+  enemy2.renderHP()
 }
 
 init()
