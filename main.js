@@ -46,15 +46,17 @@ function createPlayer ({ name, id }) {
     elProgressbar,
 
     renderHPLife () {
-      const { damageHP, defaultHP, elHP } = this
-      elHP.innerText = `${damageHP} / ${defaultHP}`
+      this.elHP.innerText = `${this.damageHP} / ${this.defaultHP}`
     },
 
     renderProgressbarHP () {
-      const { damageHP, elProgressbar } = this
-      elProgressbar.style.width = `${damageHP}%`
-      elProgressbar.style.background =
-        damageHP > 60 ? '#4CAF50' : damageHP > 30 ? '#FF9800' : '#F44336'
+      this.elProgressbar.style.width = `${this.damageHP}%`
+      this.elProgressbar.style.background =
+        this.damageHP > 60
+          ? '#4CAF50'
+          : this.damageHP > 30
+          ? '#FF9800'
+          : '#F44336'
     },
 
     renderHP () {
@@ -94,22 +96,52 @@ function attack (attacker, defender, maxDamage) {
   defender.changeHP(damage, attacker)
 }
 
+const createClickCounter = (button, maxClicks) => {
+  let clicks = 0
+  const originalText = button.innerText
+
+  return () => {
+    if (clicks < maxClicks) {
+      clicks++
+      const remaining = maxClicks - clicks
+      console.log(`Кнопка "${originalText}": натискань ${clicks}/${maxClicks}`)
+      button.innerText = `${originalText} (${remaining} залишилось)`
+      if (clicks === maxClicks) {
+        button.disabled = true
+        button.style.opacity = '0.6'
+        console.log(`Кнопка "${originalText}" більше не активна`)
+        button.innerText = `${originalText} (0 залишилось)`
+      }
+      return true
+    }
+    return false
+  }
+}
+
+const kickCounter = createClickCounter($btnKick, 7)
+const quickCounter = createClickCounter($btnQuick, 7)
+
 $btnKick.addEventListener('click', () => {
-  console.log('⚡ Thunder Jolt!')
-  attack(character, enemy1, 20)
-  attack(character, enemy2, 20)
+  if (kickCounter()) {
+    console.log('Thunder Jolt!')
+    attack(character, enemy1, 20)
+    attack(character, enemy2, 20)
+  }
 })
 
 $btnQuick.addEventListener('click', () => {
-  console.log('💨 Quick Attack!')
-  attack(character, enemy1, 10)
-  attack(character, enemy2, 10)
+  if (quickCounter()) {
+    console.log('Quick Attack!')
+    attack(character, enemy1, 10)
+    attack(character, enemy2, 10)
+  }
 })
 
 function init () {
   character.renderHP()
   enemy1.renderHP()
   enemy2.renderHP()
+  console.log('Start Game!')
 }
 
 init()
